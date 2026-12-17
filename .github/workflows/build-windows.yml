@@ -30,20 +30,24 @@ jobs:
           Write-Host "Media tools: $media"
           .\desktop\build-windows.ps1 -MediaToolsDirectory $media
 
-      - name: List build output
+      - name: Zip build output
         shell: pwsh
-        run: Get-ChildItem -Recurse storage\desktop\windows-x64\dist | Select-Object FullName, Length
+        run: |
+          $dist = "storage\desktop\windows-x64\dist"
+          Get-ChildItem $dist
+          Compress-Archive -Path "$dist\*" -DestinationPath "MoneyPrinterTurbo-English-Windows.zip"
+          Get-Item "MoneyPrinterTurbo-English-Windows.zip" | Select-Object Name, Length
 
       - uses: actions/upload-artifact@v4
         with:
           name: MoneyPrinterTurbo-English-Windows
-          path: storage/desktop/windows-x64/dist/**
+          path: MoneyPrinterTurbo-English-Windows.zip
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: windows-v1.0.0
           name: MoneyPrinterTurbo English — Windows
-          files: storage/desktop/windows-x64/dist/**
+          files: MoneyPrinterTurbo-English-Windows.zip
           body: |
-            MoneyPrinterTurbo English version for Windows. Same app, English language by default.
+            MoneyPrinterTurbo English version for Windows. Same app, English language by default. Zip kholo aur andar wala app chalao.
