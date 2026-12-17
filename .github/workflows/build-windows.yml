@@ -1,0 +1,49 @@
+name: build-windows
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install ffmpeg
+        run: choco install ffmpeg -y --no-progress
+
+      - name: Build desktop app
+        shell: pwsh
+        run: |
+          $ffmpeg = (Get-Command ffmpeg).Source
+          $media = Split-Path -Parent $ffmpeg
+          Write-Host "Media tools: $media"
+          .\desktop\build-windows.ps1 -MediaToolsDirectory $media
+
+      - name: List build output
+        shell: pwsh
+        run: Get-ChildItem -Recurse storage\desktop\windows-x64\dist | Select-Object FullName, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MoneyPrinterTurbo-English-Windows
+          path: storage/desktop/windows-x64/dist/**
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-v1.0.0
+          name: MoneyPrinterTurbo English — Windows
+          files: storage/desktop/windows-x64/dist/**
+          body: |
+            MoneyPrinterTurbo English version for Windows. Same app, English language by default.
